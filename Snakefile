@@ -291,6 +291,9 @@ rule multiqc:
         """
 
 # Rule: parse split-pipe for each sample
+# split-pipe rules run in the Apptainer image `config["parse_container"]`, which
+# has no `conda` binary. `--start_timeout 0` skips split-pipe's startup
+# `conda list` check, which would otherwise abort the run.
 rule parse_all:
     input:
         r1 = lambda wildcards: get_fastq_files(wildcards, "R1"),
@@ -299,12 +302,11 @@ rule parse_all:
     output:
         all_summaries = f"{OUTPUT_DIR}/parse/{{sublibrary}}/all-sample_analysis_summary.html",
         output_dir = directory(f"{OUTPUT_DIR}/parse/{{sublibrary}}")
-    conda: "spipe"
+    container: config["parse_container"]
     params:
         fastq_dir = FASTQ_DIR,
         localcores = config["params"]["localcores"],
         localmem = config["params"]["localmem"],
-        parse_container = config["parse_container"],
         parse_transcriptome = config["parse_transcriptome"],
         kit = config["params"].get("kit", "WT_mega"),
         chemistry = config["params"].get("chemistry", "v3")
@@ -320,6 +322,7 @@ rule parse_all:
         rm -rf {output.output_dir}
         split-pipe \
         --mode all \
+        --start_timeout 0 \
         --kit {params.kit} \
         --chemistry {params.chemistry} \
         --genome_dir {params.parse_transcriptome} \
@@ -338,7 +341,7 @@ rule parse_comb:
     output:
         all_summaries = f"{OUTPUT_DIR}/parse_comb/all_summaries.zip",
         output_dir = directory(f"{OUTPUT_DIR}/parse_comb")
-    conda: "spipe"
+    container: config["parse_container"]
     params:
         fastq_dir = FASTQ_DIR,
         localcores = config["params"]["localcores"],
@@ -358,6 +361,7 @@ rule parse_comb:
         rm -rf {output.output_dir}
         split-pipe \
         --mode comb \
+        --start_timeout 0 \
         --kit {params.kit} \
         --chemistry {params.chemistry} \
         --genome_dir {params.parse_transcriptome} \
@@ -373,7 +377,7 @@ rule parse_mkref:
         genes = config.get("mkref", {}).get("genes", "data/merged_mm10_reference.gtf")
     output:
         ref_dir = directory(config.get("mkref", {}).get("output_dir", "data/merged_mm10_reference"))
-    conda: "spipe"
+    container: config["parse_container"]
     params:
         genome_name = config.get("mkref", {}).get("genome_name", "merged_mm10_reference")
     threads: 16
@@ -387,6 +391,7 @@ rule parse_mkref:
         mkdir -p {output.ref_dir}
         split-pipe \
         --mode mkref \
+        --start_timeout 0 \
         --genome_name {params.genome_name} \
         --fasta {input.fasta} \
         --genes {input.genes} \

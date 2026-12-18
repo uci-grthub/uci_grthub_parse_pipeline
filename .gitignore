@@ -39,3 +39,5 @@ tmp/
 src/luisa_code.R
 src/luisa_annotation.R
 ftp_config.yaml
+# Created when Apptainer jobs use the workflow dir as $HOME
+.cache/

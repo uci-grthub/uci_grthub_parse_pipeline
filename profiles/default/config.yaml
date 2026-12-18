@@ -1,0 +1,11 @@
+# Workflow profile, loaded automatically by Snakemake >= 8 on top of any
+# global profile (e.g. ~/.config/snakemake/slurm).
+#
+# split-pipe rules (parse_all, parse_comb, parse_mkref) run in the Apptainer
+# image set by `parse_container` in config.yaml; all other rules keep using conda.
+# Load Apptainer before running: `module load apptainer/1.4.5`.
+software-deployment-method:
+  - conda
+  - apptainer
+# No --bind needed on HPC3: the site apptainer.conf already binds /dfs*, /share
+# and home directories. Elsewhere, add e.g. apptainer-args: "--bind /data".
