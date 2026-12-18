@@ -35,6 +35,18 @@ This repository provides a comprehensive Snakemake-based workflow for analyzing 
    pixi install -e uci-grthub-parse-pipeline
    ```
 
+   Parse split-pipe (`parse_all`, `parse_comb`, `parse_mkref`) runs in an
+   Apptainer image instead of a conda env. The image is built from
+   [whtns/containers `spipe/`](https://github.com/whtns/containers/tree/main/spipe)
+   and is private on GHCR. Pull it once with a GitHub token that has
+   `read:packages` in `$CR_PAT`:
+   ```bash
+   sbatch scripts/pull_spipe_image.sh   # writes /dfs9/ucightf-lab/kstachel/containers/spipe-1.6.4.sif
+   ```
+   Set `parse_container` in `config.yaml` to the `.sif` path. The workflow
+   profile in `profiles/default/` turns on both conda and Apptainer; run
+   `module load apptainer/1.4.5` before `snakemake`.
+
 2. **Configure YAML files:** Edit sample IDs and paths in `config_cellranger.yaml` or `config_cellranger_multi.yaml`.
 3. **Run Dry-Run Validation:**
    ```bash

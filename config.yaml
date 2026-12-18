@@ -32,7 +32,12 @@ motifs: "/dfs9/ucightf-lab/kstachel/kstachel_references/scenic/motifs-v9-nr.hgnc
 feather_db: "/dfs9/ucightf-lab/kstachel/kstachel_references/scenic/hg38_refseq-10kb_up_and_down_tss.mc9nr.feather"
 
 ## Parse
-parse_container: "/dfs7/singularity_containers/rcic/parsebio-1.0.3.sif"
+# split-pipe runs inside this Apptainer image (built from
+# https://github.com/whtns/containers/tree/main/spipe, split-pipe v1.6.4).
+# Create it once with:
+#   module load apptainer/1.4.5
+#   apptainer pull /dfs9/ucightf-lab/kstachel/containers/spipe-1.6.4.sif docker://ghcr.io/whtns/spipe:latest
+parse_container: "/dfs9/ucightf-lab/kstachel/containers/spipe-1.6.4.sif"
 # parse_transcriptome: "/dfs9/ucightf-lab/kstachel/TOOLS/REFERENCES/human/split-pipe/hg38" # human
 parse_transcriptome: "/dfs9/ucightf-lab/kstachel/TOOLS/REFERENCES/mouse/split-pipe/grcm38" # mouse
 sample_list: "metadata/sample_list.txt"
