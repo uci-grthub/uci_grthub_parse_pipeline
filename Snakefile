@@ -256,6 +256,8 @@ rule fastqc:
         r1_zip = f"fastqc/{{sublibrary}}_r1_fastqc.zip",
         r2_html = f"fastqc/{{sublibrary}}_r2_fastqc.html",
         r2_zip = f"fastqc/{{sublibrary}}_r2_fastqc.zip"
+    benchmark:
+        "benchmarks/fastqc/{sublibrary}.tsv"
     threads: 2
     resources:
         mem_mb = 4000,
@@ -277,6 +279,8 @@ rule multiqc:
         expand(f"fastqc/{{sublibrary}}_r2_fastqc.html", sublibrary=SUBLIBRARIES)
     output:
         report = f"{OUTPUT_DIR}/multiqc_report.html"
+    benchmark:
+        "benchmarks/multiqc/multiqc.tsv"
     threads: 2
     resources:
         mem_mb = 4000,
@@ -302,6 +306,8 @@ rule parse_all:
     output:
         all_summaries = f"{OUTPUT_DIR}/parse/{{sublibrary}}/all-sample_analysis_summary.html",
         output_dir = directory(f"{OUTPUT_DIR}/parse/{{sublibrary}}")
+    benchmark:
+        "benchmarks/parse_all/{sublibrary}.tsv"
     container: config["parse_container"]
     params:
         fastq_dir = FASTQ_DIR,
@@ -341,6 +347,8 @@ rule parse_comb:
     output:
         all_summaries = f"{OUTPUT_DIR}/parse_comb/all_summaries.zip",
         output_dir = directory(f"{OUTPUT_DIR}/parse_comb")
+    benchmark:
+        "benchmarks/parse_comb/parse_comb.tsv"
     container: config["parse_container"]
     params:
         fastq_dir = FASTQ_DIR,
@@ -377,6 +385,8 @@ rule parse_mkref:
         genes = config.get("mkref", {}).get("genes", "data/merged_mm10_reference.gtf")
     output:
         ref_dir = directory(config.get("mkref", {}).get("output_dir", "data/merged_mm10_reference"))
+    benchmark:
+        "benchmarks/parse_mkref/parse_mkref.tsv"
     container: config["parse_container"]
     params:
         genome_name = config.get("mkref", {}).get("genome_name", "merged_mm10_reference")
@@ -405,6 +415,8 @@ rule parse_scvi_integration:
         parse_comb_dir = f"{OUTPUT_DIR}/parse_comb"
     output:
         integration_results = f"{OUTPUT_DIR}/scanpy/combined_scvi_integrated.h5ad"
+    benchmark:
+        "benchmarks/parse_scvi_integration/parse_scvi_integration.tsv"
     conda: "scvi-tools"
     params:
         script = "src/parse_scvi_integration.py",
@@ -440,6 +452,8 @@ rule parse_harmony_integration_r:
         seurat_obj = f"{OUTPUT_DIR}/seurat/parse_comb_harmony_integrated.rds",
         embeddings = f"{OUTPUT_DIR}/seurat/parse_comb_harmony_embeddings.csv",
         plots = f"{OUTPUT_DIR}/seurat/parse_comb_harmony_plots.pdf"
+    benchmark:
+        "benchmarks/parse_harmony_integration_r/parse_harmony_integration_r.tsv"
     params:
         script = "src/parse_harmony_integration.R",
         min_genes = config.get("min_genes", 300),
@@ -484,6 +498,8 @@ rule parse_harmony_integration_python:
     output:
         combined_adata = f"{OUTPUT_DIR}/scanpy/combined.h5ad",
         integration_results = f"{OUTPUT_DIR}/scanpy/combined_harmony_integrated.h5ad"
+    benchmark:
+        "benchmarks/parse_harmony_integration_python/parse_harmony_integration_python.tsv"
     conda: "scvi-tools"
     params:
         script = "src/parse_harmony_integration.py",
@@ -517,6 +533,8 @@ rule parse_harmony_notebook:
        integration_results = f"{OUTPUT_DIR}/scanpy/combined_harmony_integrated.h5ad"
     output:
         f"{OUTPUT_DIR}/scanpy/inspect_integrated_anndata_combined.ipynb"
+    benchmark:
+        "benchmarks/parse_harmony_notebook/parse_harmony_notebook.tsv"
     conda: "scvi-tools"
     params:
         script = "src/submit_harmony_integration.sh",
@@ -554,6 +572,8 @@ rule save_raw_adata:
     output:
         adata = f"{OUTPUT_DIR}/scanpy/combined_harmony_integrated_data.h5ad",
         scale_data_adata = f"{OUTPUT_DIR}/scanpy/combined_harmony_integrated_scale_data.h5ad"
+    benchmark:
+        "benchmarks/save_raw_adata/save_raw_adata.tsv"
     threads: 20
     params:
         script = "src/save_raw_adata.py"
@@ -572,6 +592,8 @@ rule convert_harmony_integrated_h5ad_to_rds:
         adata = f"{OUTPUT_DIR}/scanpy/combined_harmony_integrated.h5ad"
     output:
         rds = f"{OUTPUT_DIR}/scanpy/combined_harmony_integrated.rds"
+    benchmark:
+        "benchmarks/convert_harmony_integrated_h5ad_to_rds/convert_harmony_integrated_h5ad_to_rds.tsv"
     params:
         script = "src/convert_h5ad_to_seurat.R",
         output_prefix = f"scaled_data"
@@ -595,6 +617,8 @@ rule build_seurat5shiny:
     output:
         shiny_dir = directory(f"{OUTPUT_DIR}/Seurat5Shiny/{PROJECT_DIR_NAME}"),
         rds = f"{OUTPUT_DIR}/Seurat5Shiny/{PROJECT_DIR_NAME}/seurat5.rds"
+    benchmark:
+        "benchmarks/build_seurat5shiny/build_seurat5shiny.tsv"
     params:
         app_title = config.get("shiny_app", {}).get("title", PROJECT_DIR_NAME),
         r_script = "src/seurat_scale_data.R",
@@ -621,6 +645,8 @@ rule multi_sample_summary:
         web_summaries = expand(f"{OUTPUT_DIR}/parse/{{sublibrary}}/outs/web_summary.html", sublibrary=SUBLIBRARIES)
     output:
         summary = f"{OUTPUT_DIR}/multi_sample_summary.txt"
+    benchmark:
+        "benchmarks/multi_sample_summary/multi_sample_summary.tsv"
     run:
         with open(output.summary, 'w') as f:
             f.write("CellRanger Multi-Sample Analysis Summary\n")
@@ -641,6 +667,8 @@ rule seurat:
         script = "src/process_seurat.R"
     output:
         seu_path = f"{OUTPUT_DIR}/seurat/{{sublibrary}}_seu.rds"
+    benchmark:
+        "benchmarks/seurat/{sublibrary}.tsv"
     log:
         f"{OUTPUT_DIR}/logs/seurat_{{sublibrary}}.log"
     threads: 4
@@ -655,6 +683,8 @@ rule seurat_embeddings:
         script = "src/save_seurat_embeddings.R"
     output:
         seurat_embeddings = f"{OUTPUT_DIR}/seurat/{{sublibrary}}_embeddings.csv"
+    benchmark:
+        "benchmarks/seurat_embeddings/{sublibrary}.tsv"
     log:
         f"{OUTPUT_DIR}/logs/seurat_{{sublibrary}}_embeddings.log"
     threads: 2
@@ -667,6 +697,8 @@ rule velocyto:
         sample_folder = f"{OUTPUT_DIR}/{{sublibrary}}"
     output:
         loom = f"{OUTPUT_DIR}/velocyto/{{sublibrary}}.loom"
+    benchmark:
+        "benchmarks/velocyto/{sublibrary}.tsv"
     threads: 4
     shell:
         """
@@ -683,6 +715,8 @@ rule scvelo:
         seurat_embeddings = f"{OUTPUT_DIR}/seurat/{{sublibrary}}_embeddings.csv"
     output:
         scvelo_h5ad = f"{OUTPUT_DIR}/scanpy/{{sublibrary}}_scvelo.h5ad"
+    benchmark:
+        "benchmarks/scvelo/{sublibrary}.tsv"
     threads: 2
     shell:
         '''python src/compute_velocity.py {input.anndata_file} {input.loom_file} {input.seurat_embeddings}'''
@@ -695,6 +729,8 @@ rule pileup_and_phasing:
         script = "src/pileup_and_phase.R"
     output:
         allele_df = f"{OUTPUT_DIR}/numbat/{{sublibrary}}_allele_counts.tsv.gz"
+    benchmark:
+        "benchmarks/pileup_and_phasing/{sublibrary}.tsv"
     threads: 4
     shell:
         '''Rscript {input.script} --label {wildcards.sublibrary} --samples {wildcards.sublibrary} --bams {input.bam} --barcodes {input.barcodes} --gmap config["gmap"] --snpvcf config["snpvcf"] --paneldir config["paneldir"] --outdir {OUTPUT_DIR}/numbat/{wildcards.sublibrary} --ncores {threads}'''
@@ -708,6 +744,8 @@ rule numbat:
         script = "src/run_numbat.R"
     output:
         done_file = f"{OUTPUT_DIR}/numbat/{{sublibrary}}/done.txt"
+    benchmark:
+        "benchmarks/numbat/{sublibrary}.tsv"
     threads: 4
     shell:
         '''Rscript {input.script} seu_path="{input.seu_path}" ref_path=config["ref_path"] tau=config["tau"] read_prop=config["read_prop"] max_iter=config["max_iter"] min_LLR=config["min_LLR"] t=config["numbat_t"] cell_ceiling=config["cell_ceiling"] max_entropy=config["max_entropy"] allele_df="{input.allele_df}" matrix_file="{input.matrix_file}" out_dir="{OUTPUT_DIR}/numbat/{wildcards.sublibrary}" ncores={threads} rprof_out={OUTPUT_DIR}/numbat/{wildcards.sublibrary}/log.prof > {output.done_file} 2>&1'''
@@ -721,6 +759,8 @@ rule cellbender:
         h5 = f"{OUTPUT_DIR}/cellranger/{{sublibrary}}/outs/raw_feature_bc_matrix.h5"
     output:
         clean_h5 = f"{OUTPUT_DIR}/cellbender/{{sublibrary}}_filtered.h5"
+    benchmark:
+        "benchmarks/cellbender/{sublibrary}.tsv"
     conda:
         "envs/cellbender_env.yaml"
     threads: 8
@@ -747,6 +787,8 @@ rule scrublet:
         matrix = f"{OUTPUT_DIR}/cellranger/{{sublibrary}}/outs/filtered_feature_bc_matrix.h5"
     output:
         doublets = f"{OUTPUT_DIR}/scrublet/{{sublibrary}}_doublets.csv"
+    benchmark:
+        "benchmarks/scrublet/{sublibrary}.tsv"
     threads: 2
     resources:
         mem_mb = 8000,
@@ -768,6 +810,8 @@ rule generate_report:
         script = "src/generate_report.py"
     output:
         report = REPORT
+    benchmark:
+        "benchmarks/generate_report/generate_report.tsv"
     conda: "scvi-tools"
     params:
         parse_dir = f"{OUTPUT_DIR}/parse_comb",
